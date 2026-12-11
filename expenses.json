@@ -1,0 +1,12 @@
+[
+    {
+        "description": "lunch",
+        "amount": 500.0,
+        "category": "food"
+    },
+    {
+        "description": "diet for bulk",
+        "amount": 10000.0,
+        "category": "gym"
+    }
+]
