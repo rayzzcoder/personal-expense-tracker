@@ -19,10 +19,18 @@ import json
 expenses = []
 
 def add_expense():
-    print("Give the description of this expense")
+    print("Give the description of this expense:")
     description = input()
-    amount = float(input("Enter the amount"))
-    category = input("Enter the category")
+    while True:
+        try:
+            amount = float(input("Enter the amount:"))
+            if amount > 0:
+                break
+            else:
+                print("Amount must be greater than zero.")
+        except ValueError:
+            print("Try entering a valid number.")
+    category = input("Enter the category:")
 
     expense = {
         "description":description,
@@ -76,13 +84,30 @@ def save_expenses():
 
 def load_expenses():
     global expenses
-    with open("expenses.json","r") as file:
-        expenses = json.load(file)
+    try:    
+        with open("expenses.json","r") as file:
+            expenses = json.load(file)
+    except FileNotFoundError:
+        print("File does not exists yet")
+        save_expenses()
 
 def delete_expense():
     view_all_expenses()
-    delete_num = int(input("Select which to delete:"))
-    expenses.pop(delete_num-1) #-1 because i am using enumerate so my display starts from 1 and lists have indexs from 0.
+    if not expenses:
+        return
+    while True:
+        try:    
+            delete_num = int(input("Select which to delete (press 0 to exit without deleting):"))
+            if delete_num == 0:
+                print("Deletion cancelled!")
+                return
+            if delete_num > 0 and delete_num <= len(expenses):
+                break
+            else:
+                print("Invalid selection. Choose an existing expense number.")
+        except ValueError:
+            print("Try entering a number")
+    expenses.pop(delete_num-1) #-1 because i am using enumerate so my display starts from 1 and lists have indexes from 0.
 
 load_expenses()
 
@@ -99,8 +124,11 @@ while(True):
     print("6) Exit")
 
     print("Choose an option:")
-    option = int(input()) #data type mismatch error here input() always returns a string while i was comparing int in if statements so first we have to convert it to the right type.
-
+    try:
+        option = int(input()) #data type mismatch error here input() always returns a string while i was comparing int in if statements so first we have to convert it to the right type.
+    except ValueError:
+        print("Try entering a number")
+        continue
     if option == 1:
         print("Add expense selected")
         add_expense()

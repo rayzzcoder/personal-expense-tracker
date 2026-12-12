@@ -8,5 +8,20 @@
         "description": "diet for bulk",
         "amount": 10000.0,
         "category": "gym"
+    },
+    {
+        "description": "gas bill",
+        "amount": 500.0,
+        "category": "bills"
+    },
+    {
+        "description": "visit to murree with friends",
+        "amount": 4000.0,
+        "category": "travel"
+    },
+    {
+        "description": "visit to kashmir",
+        "amount": 600.0,
+        "category": "travel"
     }
 ]
