@@ -1,0 +1,273 @@
+# PYTHON LEARNING NOTES
+
+These are examples and explanations from my Python fundamentals learning journey.
+
+---
+
+## 1. JSON File Handling
+
+### Creating a dictionary
+
+```python
+student = {
+    "name": "Rafay",
+    "age": "23",
+    "skills": ["Python", "SQL", "AI"]
+}
+```
+
+### Writing data into a JSON file
+
+```python
+import json
+
+with open("student.json", "w") as file:
+    json.dump(student, file, indent=4)
+```
+
+- `json.dump()` writes Python data into a JSON file.
+- `"w"` opens the file in write mode. Existing content is overwritten.
+- `indent=4` makes the JSON easier to read.
+
+### Reading data from a JSON file
+
+```python
+with open("student.json", "r") as file:
+    data = json.load(file)
+
+print(data)
+print(type(data))
+```
+
+- `json.load()` reads JSON data and converts it into Python objects.
+- `"r"` opens the file in read mode.
+
+---
+
+## 2. Enumerate Instead of Manual Counting
+
+### Old approach
+
+```python
+i = 0
+
+for expense in expenses:
+    i += 1
+    print(i, expense["description"])
+```
+
+### Better approach
+
+```python
+for i, expense in enumerate(expenses, start=1):
+    print(i, expense["description"])
+```
+
+`enumerate()` automatically provides an index alongside each item.
+
+`start=1` makes the displayed numbering begin at 1 instead of 0.
+
+---
+
+## 3. Understanding List Items and Dictionaries
+
+```python
+for expense in expenses:
+    print(expense["amount"])
+```
+
+Here, `expense` already contains the dictionary from the list.
+
+Therefore, we can access its values directly using dictionary keys instead of using another list index.
+
+---
+
+## 4. Python Indexing
+
+Python lists use zero-based indexing.
+
+For example:
+
+```python
+categories = ["Food", "Fuel", "Shopping"]
+
+print(categories[0])  # Food
+print(categories[1])  # Fuel
+```
+
+If displaying items starting from 1 using `enumerate()`, subtract 1 when accessing the corresponding list item.
+
+```python
+expenses.pop(delete_num - 1)
+```
+
+---
+
+## 5. Input and Data Types
+
+`input()` always returns a string.
+
+If we need a number, we must convert it:
+
+```python
+option = int(input("Choose an option: "))
+amount = float(input("Enter amount: "))
+```
+
+Invalid conversions can raise a `ValueError`, which can be handled with `try` and `except`.
+
+---
+
+## 6. Exception Handling
+
+Example:
+
+```python
+try:
+    amount = float(input("Enter amount: "))
+except ValueError:
+    print("Please enter a valid number.")
+```
+
+Exceptions handle errors that occur while executing code.
+
+Validation checks whether the input follows our application's rules.
+
+For example:
+
+```python
+if amount > 0:
+    print("Valid amount")
+else:
+    print("Amount must be greater than zero.")
+```
+
+---
+
+## 7. String Methods
+
+String methods help clean, modify, and compare text.
+
+### `.strip()`
+
+Removes whitespace from the beginning and end of a string.
+
+```python
+name = "   rafay   "
+name = name.strip()
+
+print(name)
+# rafay
+```
+
+### `.lower()`
+
+Converts all characters to lowercase.
+
+```python
+category = "FOOD"
+print(category.lower())
+# food
+```
+
+### `.upper()`
+
+Converts all characters to uppercase.
+
+```python
+name = "rafay"
+print(name.upper())
+# RAFAY
+```
+
+### `.title()`
+
+Capitalizes the first letter of each word.
+
+```python
+description = "grocery shopping"
+print(description.title())
+# Grocery Shopping
+```
+
+### `.capitalize()`
+
+Capitalizes the first character of a string.
+
+```python
+description = "gROCERY shopping"
+print(description.capitalize())
+# Grocery shopping
+```
+
+### Combining string methods
+
+Methods can be chained together.
+
+```python
+category = "   FOOD   "
+category = category.strip().lower()
+
+print(category)
+# food
+```
+
+---
+
+## 8. F-Strings (Formatted String Literals)
+
+F-strings make it easier to insert variables and expressions into strings.
+
+An `f` is placed before the opening quotation mark.
+
+### Basic example
+
+```python
+name = "Rafay"
+age = 23
+
+print(f"My name is {name} and I am {age} years old.")
+```
+
+Output:
+
+```text
+My name is Rafay and I am 23 years old.
+```
+
+### Using dictionary values
+
+```python
+expense = {
+    "description": "Grocery Shopping",
+    "amount": 1250.5,
+    "category": "food"
+}
+
+print(f"Description: {expense['description']}")
+print(f"Amount: {expense['amount']}")
+print(f"Category: {expense['category']}")
+```
+
+### Formatting decimal numbers
+
+The `.2f` format specifier displays exactly two decimal places.
+
+```python
+amount = 1250.5
+
+print(f"Amount: Rs. {amount:.2f}")
+```
+
+Output:
+
+```text
+Amount: Rs. 1250.50
+```
+
+- `.2` means two decimal places.
+- `f` means fixed-point number formatting.
+
+### Why f-strings are useful
+
+They make output easier to read and reduce the need to concatenate strings or pass multiple arguments to `print()`.
