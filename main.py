@@ -1,26 +1,20 @@
 import json
 
-#student = {
-#    "name":"Rafay",
-#    "age":"23",
-#    "skills":["Python","SQL","AI"]
-#}
-
-#with open("student.json", "w") as file:
-#    json.dump(student,file,indent=4)
-
-#with open("student.json", "r") as file:
-#    data = json.load(file)
-
-#print(data)
-#print(type(data))
-#this was for learning how to read and write in json file.
-
 expenses = []
+categories = ("food","fuel","travel","shopping","rent","entertainment")
 
 def add_expense():
-    print("Give the description of this expense:")
-    description = input()
+
+    while True: 
+        print("Give the description of this expense:")
+        description = input()
+        description = description.strip()
+        if description == "":
+            print("Description cannot be empty")
+            continue
+        description = description.title()
+        break
+
     while True:
         try:
             amount = float(input("Enter the amount:"))
@@ -30,12 +24,31 @@ def add_expense():
                 print("Amount must be greater than zero.")
         except ValueError:
             print("Try entering a valid number.")
-    category = input("Enter the category:")
+
+    while True:
+        view_categories()
+        category_selected = input("Enter the category:")
+        category_selected = category_selected.strip()
+
+        valid_category = False
+        matching_category = None
+
+        for category in categories:
+            if category_selected.lower() == category.lower():
+                valid_category = True
+                matching_category = category
+                break
+            
+        if valid_category:
+            print("Valid category selected.")
+            break
+        else:
+            print("Invalid category selected. Try again.")
 
     expense = {
         "description":description,
         "amount":amount,
-        "category":category
+        "category":matching_category
     }
 
     expenses.append(expense)
@@ -46,17 +59,25 @@ def view_all_expenses():
     print("=================================================")
     print("All Expenses")
     print("=================================================")
-    #i = 0
-    #for expense in expenses:
-        #i += 1
-        #print(i,".", expense["description"])
-        #print("Amount:", expense["amount"])
-        #print("Category:", expense["category"])
-    #better approach is to use enumerate()
     for i, expense in enumerate(expenses, start=1):
-        print(i, ".", expense["description"])
-        print("Amount:", expense["amount"])
-        print("Category:", expense["category"])
+        print(f"{i}. {expense['description']}")
+        print(f"Amount: {expense['amount']:.2f}")
+        print(f"Category: {expense['category']}")
+
+def view_expenses_by_category():
+    if not expenses:
+        print("No expenses found!")
+        return
+    my_dict = {}
+    for expense in expenses:
+        category = expense["category"]
+        if category not in my_dict:
+            my_dict[category] = []
+        my_dict[category].append(expense)   
+    for category,category_expenses in my_dict.items():
+        print(category)
+        for i,category_expense in enumerate(category_expenses,start=1):
+            print(f"{i}. {category_expense['description']} - {category_expense['amount']:.2f}")
 
 def view_total_spending():
     if not expenses:
@@ -64,16 +85,22 @@ def view_total_spending():
         return
     total_spending = 0
     for i in expenses:
-        total_spending += i["amount"] #expenses[i]["amount"] i already contains the dictionaries so we can access its elements directly
-    print("Total spending:", total_spending)
+        total_spending += i["amount"]
+    print(f"Total spending: {total_spending:.2f}")
+
+def view_categories():
+    print("All available categories")
+    for i, category in enumerate(categories,start=1):
+        print(i,".",category)
     
 def filter_by_category():
     category = input("Enter the category:")
+    category = category.strip().lower()
     found = False
     for i, expense in enumerate(expenses, start=1):
-        if expense["category"].lower() == category.lower():
+        if expense["category"].lower() == category:
             print("Expenses in", category, ":")
-            print(i,'.',expense["description"],"-",expense["amount"])
+            print(f"{i}. {expense['description']} - {expense['amount']:.2f}")
             found = True
     if not found:
         print("No matching category")
@@ -90,6 +117,10 @@ def load_expenses():
     except FileNotFoundError:
         print("File does not exists yet")
         save_expenses()
+    except json.JSONDecodeError:
+        print("JSON file is corrupted or broken.")
+        expenses = []
+        print("File is now empty. You can add the expenses again to create a new file.")
 
 def delete_expense():
     view_all_expenses()
@@ -107,7 +138,20 @@ def delete_expense():
                 print("Invalid selection. Choose an existing expense number.")
         except ValueError:
             print("Try entering a number")
-    expenses.pop(delete_num-1) #-1 because i am using enumerate so my display starts from 1 and lists have indexes from 0.
+    expenses.pop(delete_num-1)
+
+def expense_comparison(expenses_month_1, expenses_month_2):
+    months_union = expenses_month_1 | expenses_month_2
+    months_intersection = expenses_month_1 & expenses_month_2
+    months_difference = expenses_month_1 - expenses_month_2
+    months_symmetric_difference = expenses_month_1 ^ expenses_month_2
+    return months_union, months_intersection, months_difference, months_symmetric_difference
+
+def get_descriptions():
+    if not expenses:
+        return
+    descriptions = [expense["description"] for expense in expenses]
+    return descriptions
 
 load_expenses()
 
@@ -122,10 +166,14 @@ while(True):
     print("4) Filter by category")
     print("5) Delete expense")
     print("6) Exit")
+    print("7) View available Categories")
+    print("8) Expense comparison of 2 months")
+    print("9) View expenses by category")
+    print("10) Get all descriptions")
 
     print("Choose an option:")
     try:
-        option = int(input()) #data type mismatch error here input() always returns a string while i was comparing int in if statements so first we have to convert it to the right type.
+        option = int(input())
     except ValueError:
         print("Try entering a number")
         continue
@@ -149,5 +197,46 @@ while(True):
     elif option == 6:
         print("Exiting the menu")
         break
+    elif option == 7:
+        print("View available categories")
+        view_categories()
+
+    elif option == 8:
+        print("Expense comparison of month_1 and month_2")
+        expenses_month_1 = set()
+        expenses_month_2 = set()
+        while True:
+            category = input("Enter a month 1 category (or type done): ")
+            category = category.strip().lower()
+            if category == "done":
+                break
+            if category not in categories:
+                print("Invalid category. Try again.")
+                continue
+            expenses_month_1.add(category)
+        while True:
+            category = input("Enter a month 2 category (or type done): ")
+            category = category.strip().lower()
+            if category == "done":
+                break
+            if category not in categories:
+                print("Invalid category. Try again.")
+                continue
+            expenses_month_2.add(category)
+
+        result_expenses_union, result_expenses_intersection, result_expenses_difference, result_expenses_symmetric_difference = expense_comparison(expenses_month_1,expenses_month_2)
+
+        print("Union",result_expenses_union)
+        print("Intersection",result_expenses_intersection)
+        print("Difference",result_expenses_difference)
+        print("Symmetric Difference",result_expenses_symmetric_difference)
+
+    elif option == 9:
+        print("View expenses by category selected")
+        view_expenses_by_category()
+    elif option == 10:
+        print("Get all descriptions selected")
+        descriptions = get_descriptions()
+        print(descriptions)
     else:
         print("Invalid choice")
